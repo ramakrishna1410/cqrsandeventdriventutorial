@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Users.API/Users.API.csproj" />
+  <Project Path="Users.Consumer/Users.Consumer.csproj" Id="3f657125-dce6-4914-a0fe-5c1995ea9129" />
+</Solution>

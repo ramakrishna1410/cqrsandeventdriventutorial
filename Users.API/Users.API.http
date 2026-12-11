@@ -1,0 +1,14 @@
+@Users.API_HostAddress = http://localhost:7268
+
+POST https://localhost:7268/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+###
+
+GET https://localhost:7268/api/users
+Authorization : Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTc5NTQyMjkyMywiaXNzIjoiRU1TIiwiYXVkIjoiRU1TVXNlcnMifQ.p1LkFud6hIvxuk6BB9u5z9LKaIMPF4zTa2qhZCEAViA
