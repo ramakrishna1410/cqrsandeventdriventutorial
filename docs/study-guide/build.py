@@ -1,11 +1,17 @@
 """Builds the CQRS & Event-Driven study guide PDF.
 
-    python3 docs/study-guide/build.py
+    python3 docs/study-guide/build.py                       # CQRS study guide
+    python3 docs/study-guide/build.py docs/interview-guide  # any other guide folder
+
+A guide folder holds chapters/*.md, cover.html, guide.json
+({"output": "...pdf relative to repo", "footer": "...", "title": "..."})
+and optionally extra_figures.py, which registers more diagrams.
 
 Steps: Markdown chapters -> one HTML file -> Chromium PDF (pass 1) ->
 read page of every heading -> fill TOC page numbers -> Chromium PDF (pass 2).
 """
 import html
+import json
 import pathlib
 import re
 import subprocess
@@ -20,8 +26,16 @@ REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 from figures import render as render_fig  # noqa: E402
 
-OUT_HTML = HERE / "build" / "guide.html"
-OUT_PDF = REPO / "docs" / "CQRS-EventDriven-DotNet-Study-Guide.pdf"
+GUIDE = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
+CONFIG = json.loads((GUIDE / "guide.json").read_text()) if (GUIDE / "guide.json").exists() else {}
+if (GUIDE / "extra_figures.py").exists():
+    sys.path.insert(0, str(GUIDE))
+    import extra_figures  # noqa: E402,F401  (registers figures on import)
+
+OUT_HTML = GUIDE / "build" / "guide.html"
+OUT_PDF = REPO / CONFIG.get("output", "docs/CQRS-EventDriven-DotNet-Study-Guide.pdf")
+FOOTER = CONFIG.get("footer", "CQRS · MediatR · Redis · RabbitMQ in .NET — Study Guide")
+TITLE = CONFIG.get("title", "CQRS, MediatR, Redis &amp; RabbitMQ in .NET — Study Guide")
 
 LANG = {".cs": "csharp", ".json": "json", ".csproj": "xml", ".slnx": "xml", ".http": "http"}
 
@@ -71,7 +85,7 @@ def slug(s):
 
 def build_html(page_numbers=None):
     page_numbers = page_numbers or {}
-    chapters = sorted((HERE / "chapters").glob("*.md"))
+    chapters = sorted((GUIDE / "chapters").glob("*.md"))
     body_parts, toc = [], []
     for ci, path in enumerate(chapters, 1):
         h = convert(path.read_text(encoding="utf-8"))
@@ -104,10 +118,10 @@ def build_html(page_numbers=None):
     toc_html.append("</ul></section>")
 
     css = (HERE / "style.css").read_text() + HtmlFormatter(style="friendly").get_style_defs(".hl")
-    cover = (HERE / "cover.html").read_text()
+    cover = (GUIDE / "cover.html").read_text()
     doc = (
         "<!DOCTYPE html><html><head><meta charset='utf-8'>"
-        "<title>CQRS, MediatR, Redis &amp; RabbitMQ in .NET — Study Guide</title>"
+        f"<title>{TITLE}</title>"
         f"<style>{css}</style></head><body>{cover}{''.join(toc_html)}{''.join(body_parts)}</body></html>"
     )
     OUT_HTML.parent.mkdir(exist_ok=True)
@@ -116,7 +130,7 @@ def build_html(page_numbers=None):
 
 
 def render_pdf():
-    subprocess.run(["node", str(HERE / "render.mjs"), str(OUT_HTML), str(OUT_PDF)], check=True)
+    subprocess.run(["node", str(HERE / "render.mjs"), str(OUT_HTML), str(OUT_PDF), FOOTER], check=True)
 
 
 def heading_pages(ids):

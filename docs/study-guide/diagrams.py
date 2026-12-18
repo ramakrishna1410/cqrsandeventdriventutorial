@@ -121,7 +121,7 @@ def flow(width, height, nodes, edges, groups=(), title=None):
                 f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{f}" stroke="{s}" stroke-width="1.6"/>'
             )
             # queue slots (only when the box is wide enough)
-            slots = 3 if w >= 160 else 0
+            slots = 3 if w >= 180 else 0
             for k in range(1, slots + 1):
                 parts.append(
                     f'<line x1="{x + w - k * 12}" y1="{y + 4}" x2="{x + w - k * 12}" y2="{y + h - 4}" '
@@ -173,10 +173,11 @@ def sequence(participants, messages, width=900, col_kinds=None):
         dash = ' stroke-dasharray="6 4"' if dashed else ""
         if a == b:
             x = xs[a]
+            d = -1 if a == n - 1 and n > 1 else 1          # last lifeline: draw the note to the left
             parts.append(
-                f'<path d="M{x},{y - 6} h28 v14 h-26" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#sh)"/>'
+                f'<path d="M{x},{y - 6} h{28 * d} v14 h{-26 * d}" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#sh)"/>'
             )
-            parts.append(_text(x + 34, y + 1, label, "#0f172a", 10.5, anchor="start"))
+            parts.append(_text(x + 34 * d, y + 1, label, "#0f172a", 10.5, anchor="start" if d > 0 else "end"))
         else:
             parts.append(
                 f'<line x1="{xs[a]}" y1="{y}" x2="{xs[b]}" y2="{y}" stroke="#334155" stroke-width="1.4"{dash} marker-end="url(#sh)"/>'
